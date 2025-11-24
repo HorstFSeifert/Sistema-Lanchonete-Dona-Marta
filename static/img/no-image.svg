@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <rect fill="#ecf0f1" width="200" height="200"/>
+  <path fill="#95a5a6" d="M100 40c-33.137 0-60 26.863-60 60s26.863 60 60 60 60-26.863 60-60-26.863-60-60-60zm0 10c27.614 0 50 22.386 50 50s-22.386 50-50 50-50-22.386-50-50 22.386-50 50-50zm-15 30v40l30-20-30-20z"/>
+  <text x="100" y="180" font-family="Arial" font-size="14" fill="#95a5a6" text-anchor="middle">Sem imagem</text>
+</svg>

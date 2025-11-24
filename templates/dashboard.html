@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Lanchonete Dona Marta{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h2>Dashboard</h2>
+        <p>Bem-vindo, {{ session.user_name }}!</p>
+    </div>
+
+    <!-- Métricas do Dia -->
+    <div class="metrics-grid">
+        <div class="metric-card">
+            <div class="metric-icon">💰</div>
+            <div class="metric-content">
+                <h3>Faturamento Hoje</h3>
+                <p class="metric-value">{{ "R$ {:.2f}".format(metrics.faturamento_hoje).replace('.', ',') }}</p>
+            </div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-icon">🛒</div>
+            <div class="metric-content">
+                <h3>Vendas Hoje</h3>
+                <p class="metric-value">{{ metrics.vendas_hoje }}</p>
+            </div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-icon">📊</div>
+            <div class="metric-content">
+                <h3>Ticket Médio</h3>
+                <p class="metric-value">{{ "R$ {:.2f}".format(metrics.ticket_medio_hoje).replace('.', ',') }}</p>
+            </div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-icon">⚠️</div>
+            <div class="metric-content">
+                <h3>Estoque Baixo</h3>
+                <p class="metric-value">{{ metrics.produtos_estoque_baixo }}</p>
+            </div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-icon">🔄</div>
+            <div class="metric-content">
+                <h3>Vendas Abertas</h3>
+                <p class="metric-value">{{ metrics.vendas_abertas }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Produtos com Estoque Baixo -->
+    {% if produtos_estoque_baixo %}
+    <div class="section-card">
+        <h3>⚠️ Produtos com Estoque Baixo</h3>
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Produto</th>
+                        <th>Categoria</th>
+                        <th>Estoque Atual</th>
+                        <th>Estoque Mínimo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for produto in produtos_estoque_baixo %}
+                    <tr>
+                        <td>{{ produto.nome_produto }}</td>
+                        <td>{{ produto.nome_categoria }}</td>
+                        <td class="text-danger">{{ produto.estoque_atual }}</td>
+                        <td>{{ produto.estoque_minimo }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Últimas Vendas -->
+    {% if ultimas_vendas %}
+    <div class="section-card">
+        <h3>📋 Últimas Vendas de Hoje</h3>
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Nº Venda</th>
+                        <th>Valor</th>
+                        <th>Forma Pagamento</th>
+                        <th>Vendedor</th>
+                        <th>Horário</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for venda in ultimas_vendas %}
+                    <tr>
+                        <td>{{ venda.numero_venda }}</td>
+                        <td>{{ "R$ {:.2f}".format(venda.valor_total).replace('.', ',') }}</td>
+                        <td>{{ venda.forma_pagamento }}</td>
+                        <td>{{ venda.vendedor }}</td>
+                        <td>{{ venda.data_hora_venda.strftime('%H:%M') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}
+

@@ -1,0 +1,592 @@
+{% extends "base.html" %}
+
+{% block title %}PDV - Lanchonete Dona Marta{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard_atendente.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="pdv-container">
+    <!-- Header PDV -->
+    <div class="pdv-header">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="mb-0"><i class="bi bi-cart-check"></i> PDV - Ponto de Venda</h1>
+                <p class="mb-0 text-muted">Atendente: <strong>{{ session.user_name }}</strong></p>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-outline-light" onclick="loadDashboardMetrics()">
+                    <i class="bi bi-arrow-clockwise"></i> Atualizar
+                </button>
+                <button class="btn btn-info" onclick="showMyReports()">
+                    <i class="bi bi-graph-up"></i> Minhas Vendas
+                </button>
+                <button class="btn btn-secondary" id="btn-toggle-vendas" onclick="toggleUltimasVendas()" title="Ver últimas vendas">
+                    <i class="bi bi-clock-history"></i> <span id="btn-vendas-text">Ver Vendas</span>
+                </button>
+                <button class="btn btn-warning" id="caixa-status-btn" onclick="showCaixaStatus()">
+                    <i class="bi bi-cash-coin"></i> Caixa: <span id="caixa-status-text">...</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alerta de Caixa Fechado -->
+    <div class="alert alert-danger mb-0" id="caixa-fechado-alert" style="display: none; border-radius: 0;">
+        <div class="container d-flex justify-content-between align-items-center">
+            <div>
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                <strong>ATENÇÃO:</strong> O caixa está fechado. Vendas não podem ser finalizadas.
+            </div>
+            <button class="btn btn-light btn-sm" onclick="showOpenCaixaModal()">
+                <i class="bi bi-unlock"></i> Abrir Caixa Agora
+            </button>
+        </div>
+    </div>
+
+    <!-- Métricas do Turno -->
+    <div class="metrics-bar">
+        <div class="metric-item metric-primary">
+            <i class="bi bi-currency-dollar"></i>
+            <div>
+                <small>Faturamento Hoje</small>
+                <h4 id="metric-faturamento">R$ 0,00</h4>
+            </div>
+        </div>
+        <div class="metric-item metric-success">
+            <i class="bi bi-cart-check"></i>
+            <div>
+                <small>Vendas Finalizadas</small>
+                <h4 id="metric-vendas">0</h4>
+            </div>
+        </div>
+        <div class="metric-item metric-info">
+            <i class="bi bi-clock-history"></i>
+            <div>
+                <small>Vendas Abertas</small>
+                <h4 id="metric-abertas">0</h4>
+            </div>
+        </div>
+        <div class="metric-item metric-warning">
+            <i class="bi bi-exclamation-triangle"></i>
+            <div>
+                <small>Estoque Baixo</small>
+                <h4 id="metric-estoque-baixo">0</h4>
+            </div>
+        </div>
+    </div>
+
+    <!-- Layout Principal: Produtos + Carrinho -->
+    <div class="pdv-main">
+        <div class="row g-0 h-100">
+            <!-- Coluna Esquerda: Seleção de Produtos -->
+            <div class="col-lg-7 produtos-section">
+                <div class="section-header">
+                    <div class="search-bar-container">
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="bi bi-search"></i>
+                            </span>
+                            <input type="text" class="form-control form-control-lg" id="search-produtos" 
+                                   placeholder="Buscar produto por nome ou código..." autocomplete="off">
+                        </div>
+                    </div>
+                    
+                    <!-- Filtro por Categorias -->
+                    <div class="categories-filter" id="categories-filter">
+                        <button class="category-btn active" data-category="all" onclick="filterByCategory('all')">
+                            <i class="bi bi-grid"></i> Todos
+                        </button>
+                        <!-- Categorias carregadas via JS -->
+                    </div>
+                </div>
+                
+                <!-- Grid de Produtos -->
+                <div class="produtos-grid-scroll">
+                    <div class="text-center py-5" id="produtos-loading">
+                        <div class="spinner-border text-primary"></div>
+                        <p class="mt-3">Carregando produtos...</p>
+                    </div>
+                    <div class="row g-3" id="produtos-grid">
+                        <!-- Cards de produtos aqui -->
+                    </div>
+                    <div class="text-center py-5" id="produtos-empty" style="display: none;">
+                        <i class="bi bi-inbox" style="font-size: 3rem; color: #95a5a6;"></i>
+                        <p class="mt-3">Nenhum produto encontrado</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Coluna Direita: Carrinho de Compras -->
+            <div class="col-lg-5 carrinho-section">
+                <div class="carrinho-container">
+                    <div class="carrinho-header">
+                        <h4 class="mb-0"><i class="bi bi-cart3"></i> Carrinho</h4>
+                        <div class="carrinho-actions">
+                            <button class="btn btn-sm btn-outline-danger" onclick="clearCart()" id="btn-clear-cart" disabled>
+                                <i class="bi bi-trash"></i> Limpar
+                            </button>
+                            <button class="btn btn-sm btn-outline-warning" onclick="showOpenSales()" id="btn-open-sales">
+                                <i class="bi bi-clock-history"></i> Abertas
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Lista de Itens -->
+                    <div class="carrinho-items" id="carrinho-items">
+                        <div class="empty-cart" id="empty-cart">
+                            <i class="bi bi-cart-x" style="font-size: 4rem; color: #95a5a6;"></i>
+                            <p class="mt-3 text-muted">Carrinho vazio</p>
+                            <small class="text-muted">Selecione produtos para adicionar</small>
+                        </div>
+                    </div>
+                    
+                    <!-- Totalizadores -->
+                    <div class="carrinho-footer">
+                        <div class="totals-section">
+                            <div class="total-row">
+                                <span>Subtotal:</span>
+                                <span id="cart-subtotal">R$ 0,00</span>
+                            </div>
+                            <div class="total-row">
+                                <span>Desconto:</span>
+                                <span id="cart-desconto">R$ 0,00</span>
+                            </div>
+                            <div class="total-row total-final">
+                                <span>TOTAL:</span>
+                                <span id="cart-total">R$ 0,00</span>
+                            </div>
+                        </div>
+                        
+                        <div class="action-buttons">
+                            <button class="btn btn-lg btn-success btn-block" onclick="showPaymentModal()" id="btn-finalizar" disabled>
+                                <i class="bi bi-check-circle"></i> Finalizar Venda
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Rodapé: Últimas Vendas (Oculto por padrão) -->
+    <div class="ultimas-vendas-footer" id="ultimas-vendas-footer" style="display: none;">
+        <div class="ultimas-vendas-header">
+            <div>
+                <h6 class="mb-0"><i class="bi bi-clock-history"></i> Últimas Vendas Finalizadas</h6>
+                <small class="text-white-50" id="total-vendas-hoje">0 vendas hoje</small>
+            </div>
+            <div class="d-flex gap-2">
+                <button class="btn btn-sm btn-outline-light" onclick="refreshLastSales()">
+                    <i class="bi bi-arrow-clockwise"></i> Atualizar
+                </button>
+                <button class="btn btn-sm btn-outline-light" onclick="toggleUltimasVendas()" title="Ocultar">
+                    <i class="bi bi-chevron-down"></i>
+                </button>
+            </div>
+        </div>
+        <div class="ultimas-vendas-list" id="ultimas-vendas-list">
+            <div class="text-center py-2">
+                <small class="text-muted">Carregando...</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Editar Quantidade -->
+<div class="modal fade" id="quantityModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-123"></i> Quantidade</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="quantity-display text-center mb-3">
+                    <h2 id="quantity-display">1</h2>
+                    <p class="text-muted mb-0" id="product-name-display"></p>
+                </div>
+                <div class="quantity-keypad">
+                    <div class="row g-2">
+                        <div class="col-4"><button class="btn btn-lg btn-outline-primary w-100" onclick="addDigit('1')">1</button></div>
+                        <div class="col-4"><button class="btn btn-lg btn-outline-primary w-100" onclick="addDigit('2')">2</button></div>
+                        <div class="col-4"><button class="btn btn-lg btn-outline-primary w-100" onclick="addDigit('3')">3</button></div>
+                        <div class="col-4"><button class="btn btn-lg btn-outline-primary w-100" onclick="addDigit('4')">4</button></div>
+                        <div class="col-4"><button class="btn btn-lg btn-outline-primary w-100" onclick="addDigit('5')">5</button></div>
+                        <div class="col-4"><button class="btn btn-lg btn-outline-primary w-100" onclick="addDigit('6')">6</button></div>
+                        <div class="col-4"><button class="btn btn-lg btn-outline-primary w-100" onclick="addDigit('7')">7</button></div>
+                        <div class="col-4"><button class="btn btn-lg btn-outline-primary w-100" onclick="addDigit('8')">8</button></div>
+                        <div class="col-4"><button class="btn btn-lg btn-outline-primary w-100" onclick="addDigit('9')">9</button></div>
+                        <div class="col-4"><button class="btn btn-lg btn-outline-danger w-100" onclick="clearQuantity()"><i class="bi bi-x"></i></button></div>
+                        <div class="col-4"><button class="btn btn-lg btn-outline-primary w-100" onclick="addDigit('0')">0</button></div>
+                        <div class="col-4"><button class="btn btn-lg btn-outline-warning w-100" onclick="backspace()"><i class="bi bi-backspace"></i></button></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-success" onclick="confirmQuantity()">
+                    <i class="bi bi-check"></i> Confirmar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Pagamento -->
+<div class="modal fade" id="paymentModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="bi bi-credit-card"></i> Finalizar Pagamento</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Resumo da Venda -->
+                <div class="payment-summary mb-4">
+                    <h3 class="text-center mb-3">Total a Pagar</h3>
+                    <h1 class="text-center text-success mb-4" id="payment-total">R$ 0,00</h1>
+                    
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label">Nome do Cliente (opcional)</label>
+                            <input type="text" class="form-control" id="payment-nome-cliente" placeholder="Nome...">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">CPF (opcional)</label>
+                            <input type="text" class="form-control" id="payment-cpf-cliente" placeholder="000.000.000-00" maxlength="14">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Formas de Pagamento -->
+                <div class="payment-methods">
+                    <h6 class="mb-3">Selecione a Forma de Pagamento:</h6>
+                    <div class="row g-3">
+                        <div class="col-6 col-md-3">
+                            <button class="payment-method-btn" onclick="selectPaymentMethod('dinheiro')">
+                                <i class="bi bi-cash-stack"></i>
+                                <span>Dinheiro</span>
+                            </button>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <button class="payment-method-btn" onclick="selectPaymentMethod('pix')">
+                                <i class="bi bi-qr-code"></i>
+                                <span>PIX</span>
+                            </button>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <button class="payment-method-btn" onclick="selectPaymentMethod('debito')">
+                                <i class="bi bi-credit-card"></i>
+                                <span>Débito</span>
+                            </button>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <button class="payment-method-btn" onclick="selectPaymentMethod('credito')">
+                                <i class="bi bi-credit-card-2-front"></i>
+                                <span>Crédito</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- PIX QR Code -->
+                <div class="pix-section" id="pix-section" style="display: none;">
+                    <div class="text-center py-4">
+                        <div class="alert alert-info mb-4">
+                            <h5 class="mb-2"><i class="bi bi-info-circle"></i> Como Funciona o PIX</h5>
+                            <ol class="text-start mb-0">
+                                <li>Cliente escaneia o QR Code com app do banco</li>
+                                <li>Cliente confirma o pagamento no celular</li>
+                                <li>Sistema verifica automaticamente OU</li>
+                                <li>Atendente verifica no app Mercado Pago e clica em CONFIRMAR</li>
+                            </ol>
+                        </div>
+                        
+                        <h5><i class="bi bi-qr-code"></i> QR Code PIX</h5>
+                        <div class="qr-code-container my-4">
+                            <img id="pix-qr-code" src="" alt="QR Code PIX" style="max-width: 300px; border: 2px solid #ddd; border-radius: 8px; padding: 10px; background: white;">
+                        </div>
+                        
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle"></i>
+                            <strong>Atenção:</strong> Clique em CONFIRMAR apenas após verificar que o pagamento foi recebido!
+                        </div>
+                        
+                        <div class="d-flex align-items-center justify-content-center gap-2 text-muted">
+                            <div class="spinner-border spinner-border-sm" id="pix-loading"></div>
+                            <span>Verificando pagamento automaticamente...</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Confirmação de Pagamento -->
+                <div class="payment-confirmation" id="payment-confirmation" style="display: none;">
+                    <div class="alert alert-success text-center">
+                        <i class="bi bi-check-circle-fill" style="font-size: 3rem;"></i>
+                        <h4 class="mt-3">Pagamento Confirmado!</h4>
+                        <p class="mb-0">Venda: <strong id="numero-venda-confirmado"></strong></p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                <button type="button" class="btn btn-success btn-lg" onclick="processPayment()" id="btn-process-payment" style="display: none;">
+                    <i class="bi bi-check-circle"></i> Confirmar Pagamento
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Aplicar Desconto -->
+<div class="modal fade" id="discountModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-percent"></i> Aplicar Desconto</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Valor do Desconto (R$)</label>
+                    <input type="number" step="0.01" class="form-control form-control-lg" id="discount-value" placeholder="0.00">
+                </div>
+                <div class="alert alert-info">
+                    <strong>Subtotal:</strong> <span id="discount-subtotal">R$ 0,00</span><br>
+                    <strong>Desconto:</strong> <span id="discount-amount">R$ 0,00</span><br>
+                    <strong>Total Final:</strong> <span id="discount-total">R$ 0,00</span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-success" onclick="applyDiscount()">
+                    <i class="bi bi-check"></i> Aplicar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Vendas Abertas -->
+<div class="modal fade" id="openSalesModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-clock-history"></i> Vendas Abertas</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Data/Hora</th>
+                                <th>Cliente</th>
+                                <th>Itens</th>
+                                <th>Total</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="open-sales-table">
+                            <tr>
+                                <td colspan="6" class="text-center">
+                                    <div class="spinner-border"></div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Minhas Vendas -->
+<div class="modal fade" id="myReportsModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-graph-up"></i> Minhas Vendas</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <h6 class="text-muted">Total de Vendas</h6>
+                                <h3 id="my-total-vendas">0</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <h6 class="text-muted">Faturamento</h6>
+                                <h3 id="my-faturamento">R$ 0,00</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <h6 class="text-muted">Período</h6>
+                                <p class="mb-0" id="my-periodo">Hoje</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Número</th>
+                                <th>Data/Hora</th>
+                                <th>Cliente</th>
+                                <th>Itens</th>
+                                <th>Pagamento</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="my-sales-table">
+                            <tr>
+                                <td colspan="7" class="text-center">
+                                    <div class="spinner-border"></div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Status do Caixa -->
+<div class="modal fade" id="caixaModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="bi bi-cash-coin"></i> Status do Caixa</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="caixa-modal-content">
+                <div class="text-center py-4">
+                    <div class="spinner-border"></div>
+                </div>
+            </div>
+            <div class="modal-footer" id="caixa-modal-footer">
+                <!-- Botões serão adicionados dinamicamente -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Abrir Caixa -->
+<div class="modal fade" id="openCaixaModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title"><i class="bi bi-cash-stack"></i> Abrir Caixa</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> 
+                    Informe o valor em dinheiro que está no caixa para iniciar o dia.
+                </div>
+                <form id="openCaixaForm">
+                    <div class="mb-3">
+                        <label class="form-label">Valor Inicial (R$) *</label>
+                        <input type="number" step="0.01" class="form-control form-control-lg" 
+                               id="open-caixa-valor" value="0.00" required autofocus>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-success btn-lg" onclick="confirmOpenCaixa()">
+                    <i class="bi bi-unlock"></i> Abrir Caixa
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Fechar Caixa -->
+<div class="modal fade" id="closeCaixaModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title"><i class="bi bi-lock"></i> Fechar Caixa</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <strong>Atenção!</strong> Confira o dinheiro no caixa antes de fechar.
+                </div>
+                
+                <div class="row g-3 mb-4" id="close-caixa-summary">
+                    <!-- Será preenchido via JS -->
+                </div>
+                
+                <form id="closeCaixaForm">
+                    <div class="mb-3">
+                        <label class="form-label">Valor Contado no Caixa (R$) *</label>
+                        <input type="number" step="0.01" class="form-control form-control-lg" 
+                               id="close-caixa-valor" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Observações</label>
+                        <textarea class="form-control" id="close-caixa-obs" rows="3" 
+                                  placeholder="Ex: Tudo conforme esperado..."></textarea>
+                    </div>
+                    
+                    <div class="alert alert-info" id="close-caixa-diferenca" style="display: none;">
+                        <strong>Diferença:</strong> <span id="diferenca-valor">R$ 0,00</span>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-danger btn-lg" onclick="confirmCloseCaixa()">
+                    <i class="bi bi-lock-fill"></i> Fechar Caixa
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 9999">
+    <div id="toast" class="toast" role="alert">
+        <div class="toast-header">
+            <i class="bi me-2" id="toast-icon"></i>
+            <strong class="me-auto" id="toast-title">Notificação</strong>
+            <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+        </div>
+        <div class="toast-body" id="toast-body"></div>
+    </div>
+</div>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loading-overlay" style="display: none;">
+    <div class="spinner-border text-light" style="width: 3rem; height: 3rem;"></div>
+    <p class="text-light mt-3">Processando...</p>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='js/dashboard_atendente.js') }}"></script>
+{% endblock %}

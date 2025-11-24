@@ -1,0 +1,484 @@
+/* ============================================================================
+   Dashboard Cozinha - Estilos
+   ============================================================================ */
+
+:root {
+    --primary: #007bff;
+    --success: #28a745;
+    --warning: #ffc107;
+    --danger: #dc3545;
+    --info: #17a2b8;
+    --light: #f8f9fa;
+    --dark: #343a40;
+    --muted: #6c757d;
+    --transition: all 0.3s ease;
+}
+
+.cozinha-container {
+    min-height: 100vh;
+    background: #f5f6fa;
+    padding-bottom: 2rem;
+}
+
+/* ============================================================================
+   Header
+   ============================================================================ */
+
+.cozinha-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 1.5rem 2rem;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.cozinha-header h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+}
+
+.header-actions .btn {
+    margin-left: 0.5rem;
+}
+
+/* ============================================================================
+   Métricas
+   ============================================================================ */
+
+.metrics-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    padding: 1.5rem 2rem;
+    background: white;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.metric-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    border-radius: 8px;
+    background: var(--light);
+    transition: var(--transition);
+}
+
+.metric-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.metric-item i {
+    font-size: 2rem;
+    opacity: 0.8;
+}
+
+.metric-item.metric-warning {
+    background: #fff3cd;
+    border-left: 4px solid var(--warning);
+}
+
+.metric-item.metric-warning i {
+    color: var(--warning);
+}
+
+.metric-item.metric-info {
+    background: #d1ecf1;
+    border-left: 4px solid var(--info);
+}
+
+.metric-item.metric-info i {
+    color: var(--info);
+}
+
+.metric-item.metric-success {
+    background: #d4edda;
+    border-left: 4px solid var(--success);
+}
+
+.metric-item.metric-success i {
+    color: var(--success);
+}
+
+.metric-item.metric-primary {
+    background: #cce5ff;
+    border-left: 4px solid var(--primary);
+}
+
+.metric-item.metric-primary i {
+    color: var(--primary);
+}
+
+.metric-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.metric-label {
+    font-size: 0.875rem;
+    color: var(--muted);
+    margin-top: 0.25rem;
+}
+
+/* ============================================================================
+   Tabs
+   ============================================================================ */
+
+.cozinha-tabs {
+    background: white;
+    padding: 0 2rem;
+    border-bottom: 2px solid #e0e0e0;
+    margin: 0;
+}
+
+.cozinha-tabs .nav-link {
+    color: var(--muted);
+    border: none;
+    border-bottom: 3px solid transparent;
+    padding: 1rem 1.5rem;
+    font-weight: 500;
+    transition: var(--transition);
+}
+
+.cozinha-tabs .nav-link:hover {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+}
+
+.cozinha-tabs .nav-link.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+    background: transparent;
+}
+
+/* ============================================================================
+   Conteúdo das Tabs
+   ============================================================================ */
+
+.tab-content {
+    padding: 2rem;
+}
+
+.pedidos-container,
+.itens-container {
+    background: white;
+    border-radius: 8px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+/* ============================================================================
+   Grid de Pedidos
+   ============================================================================ */
+
+.pedidos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 1.5rem;
+}
+
+.pedido-card {
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 1.5rem;
+    background: white;
+    transition: var(--transition);
+    cursor: pointer;
+}
+
+.pedido-card:hover {
+    border-color: var(--primary);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    transform: translateY(-2px);
+}
+
+.pedido-card.pedido-urgente {
+    border-color: var(--danger);
+    background: #fff5f5;
+}
+
+.pedido-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid #f0f0f0;
+}
+
+.pedido-numero {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.pedido-tempo {
+    font-size: 0.875rem;
+    color: var(--muted);
+}
+
+.pedido-tempo.urgente {
+    color: var(--danger);
+    font-weight: 700;
+}
+
+.pedido-info {
+    margin-bottom: 1rem;
+}
+
+.pedido-info-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.pedido-status-badges {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+}
+
+.status-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.status-badge.pendente {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.status-badge.em-preparo {
+    background: #d1ecf1;
+    color: #0c5460;
+}
+
+.status-badge.pronto {
+    background: #d4edda;
+    color: #155724;
+}
+
+.pedido-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.pedido-actions .btn {
+    flex: 1;
+}
+
+/* ============================================================================
+   Grid de Itens
+   ============================================================================ */
+
+.itens-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1rem;
+}
+
+.item-card {
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 1rem;
+    background: white;
+    transition: var(--transition);
+}
+
+.item-card:hover {
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.item-card.item-pendente {
+    border-left: 4px solid var(--warning);
+}
+
+.item-card.item-em-preparo {
+    border-left: 4px solid var(--info);
+    background: #f0f9ff;
+}
+
+.item-card.item-pronto {
+    border-left: 4px solid var(--success);
+    background: #f0fff4;
+}
+
+.item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    margin-bottom: 0.75rem;
+}
+
+.item-nome {
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--dark);
+}
+
+.item-quantidade {
+    background: var(--primary);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.item-info {
+    font-size: 0.875rem;
+    color: var(--muted);
+    margin-bottom: 0.75rem;
+}
+
+.item-info-item {
+    margin-bottom: 0.25rem;
+}
+
+.item-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.item-actions .btn {
+    flex: 1;
+    min-width: 120px;
+}
+
+/* ============================================================================
+   Modal de Detalhes
+   ============================================================================ */
+
+.order-details-header {
+    background: var(--light);
+    padding: 1rem;
+    border-radius: 6px;
+    margin-bottom: 1.5rem;
+}
+
+.order-details-header h6 {
+    margin: 0;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.order-items-list {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.order-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.order-item:last-child {
+    border-bottom: none;
+}
+
+.order-item-info {
+    flex: 1;
+}
+
+.order-item-nome {
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+}
+
+.order-item-details {
+    font-size: 0.875rem;
+    color: var(--muted);
+}
+
+.order-item-status {
+    margin-left: 1rem;
+}
+
+/* ============================================================================
+   Animações
+   ============================================================================ */
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.5;
+    }
+}
+
+.pulse {
+    animation: pulse 2s infinite;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.pedido-card,
+.item-card {
+    animation: slideIn 0.3s ease;
+}
+
+/* ============================================================================
+   Responsividade
+   ============================================================================ */
+
+@media (max-width: 768px) {
+    .pedidos-grid,
+    .itens-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .metrics-bar {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .cozinha-header {
+        padding: 1rem;
+    }
+    
+    .cozinha-header h1 {
+        font-size: 1.5rem;
+    }
+}
+
+/* ============================================================================
+   Loading States
+   ============================================================================ */
+
+#pedidos-loading,
+#itens-loading {
+    display: none;
+}
+
+#pedidos-loading.show,
+#itens-loading.show {
+    display: block;
+}
+
+/* ============================================================================
+   Toast
+   ============================================================================ */
+
+.toast {
+    min-width: 300px;
+}
+

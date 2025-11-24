@@ -1,0 +1,853 @@
+/* ============================================================================
+   Dashboard Atendente (PDV) - Estilos
+   Sistema de Controle de Vendas e Estoque
+   ============================================================================ */
+
+/* Variáveis CSS */
+:root {
+    --primary: #2c3e50;
+    --primary-light: #34495e;
+    --secondary: #3498db;
+    --success: #27ae60;
+    --danger: #e74c3c;
+    --warning: #f39c12;
+    --info: #3498db;
+    --light: #ecf0f1;
+    --dark: #2c3e50;
+    --muted: #95a5a6;
+    --border: #dfe6e9;
+    --shadow: 0 2px 10px rgba(0,0,0,0.1);
+    --shadow-lg: 0 4px 15px rgba(0,0,0,0.15);
+    --transition: all 0.3s ease;
+}
+
+/* ============================================================================
+   Layout PDV
+   ============================================================================ */
+
+.pdv-container {
+    padding: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: #f5f6fa;
+    overflow: hidden;
+}
+
+/* Header PDV */
+.pdv-header {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    color: white;
+    padding: 1rem 1.5rem;
+    box-shadow: var(--shadow-lg);
+}
+
+.pdv-header h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.pdv-header .text-muted {
+    color: rgba(255,255,255,0.8) !important;
+}
+
+.header-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.header-actions .btn {
+    font-size: 0.9rem;
+}
+
+/* Barra de Métricas */
+.metrics-bar {
+    background: white;
+    padding: 1rem 1.5rem;
+    display: flex;
+    gap: 1rem;
+    box-shadow: var(--shadow);
+    border-bottom: 1px solid var(--border);
+}
+
+.metric-item {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem;
+    border-radius: 8px;
+    border-left: 4px solid var(--primary);
+}
+
+.metric-item i {
+    font-size: 2rem;
+}
+
+.metric-item small {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-bottom: 0.25rem;
+}
+
+.metric-item h4 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.metric-item.metric-primary { border-left-color: var(--primary); }
+.metric-item.metric-success { border-left-color: var(--success); }
+.metric-item.metric-info { border-left-color: var(--info); }
+.metric-item.metric-warning { border-left-color: var(--warning); }
+
+/* ============================================================================
+   Layout Principal (Produtos + Carrinho)
+   ============================================================================ */
+
+.pdv-main {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    /* Removido margin-bottom - rodapé agora é opcional e não ocupa espaço quando oculto */
+    transition: padding-bottom 0.3s ease-in-out;
+}
+
+.pdv-main .row {
+    height: 100%;
+}
+
+/* Seção de Produtos */
+.produtos-section {
+    background: white;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    border-right: 2px solid var(--border);
+}
+
+.section-header {
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.search-bar-container {
+    margin-bottom: 1rem;
+}
+
+.search-bar-container .input-group-text {
+    background: white;
+    border-right: none;
+}
+
+.search-bar-container .form-control {
+    border-left: none;
+    font-size: 1.1rem;
+}
+
+.search-bar-container .form-control:focus {
+    box-shadow: none;
+    border-color: var(--primary);
+}
+
+/* Filtro de Categorias */
+.categories-filter {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    padding-bottom: 0.5rem;
+}
+
+.categories-filter::-webkit-scrollbar {
+    height: 6px;
+}
+
+.categories-filter::-webkit-scrollbar-thumb {
+    background: var(--muted);
+    border-radius: 3px;
+}
+
+.category-btn {
+    padding: 0.5rem 1rem;
+    border: 2px solid var(--border);
+    background: white;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.category-btn:hover {
+    background: var(--light);
+    border-color: var(--primary);
+}
+
+.category-btn.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+}
+
+/* Grid de Produtos */
+.produtos-grid-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem 1.5rem;
+}
+
+.produtos-grid-scroll::-webkit-scrollbar {
+    width: 8px;
+}
+
+.produtos-grid-scroll::-webkit-scrollbar-thumb {
+    background: var(--muted);
+    border-radius: 4px;
+}
+
+/* Card de Produto PDV */
+.product-card-pdv {
+    background: white;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: var(--transition);
+    height: 100%;
+}
+
+.product-card-pdv:hover {
+    border-color: var(--success);
+    box-shadow: var(--shadow);
+    transform: translateY(-2px);
+}
+
+.product-card-pdv:active {
+    transform: scale(0.98);
+}
+
+.product-card-pdv.out-of-stock {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.product-card-pdv.out-of-stock:hover {
+    border-color: var(--border);
+    transform: none;
+}
+
+.product-image-pdv {
+    width: 100%;
+    height: 120px;
+    object-fit: cover;
+    background: var(--light);
+}
+
+.product-info-pdv {
+    padding: 0.75rem;
+}
+
+.product-name-pdv {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 0.25rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.product-price-pdv {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--success);
+    margin-bottom: 0.25rem;
+}
+
+.product-stock-pdv {
+    font-size: 0.8rem;
+    color: var(--muted);
+}
+
+.product-stock-pdv.low-stock {
+    color: var(--danger);
+    font-weight: 600;
+}
+
+.product-stock-pdv i {
+    margin-right: 4px;
+}
+
+/* ============================================================================
+   Seção do Carrinho
+   ============================================================================ */
+
+.carrinho-section {
+    background: #f8f9fa;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.carrinho-container {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.carrinho-header {
+    padding: 1rem 1.5rem;
+    background: white;
+    border-bottom: 2px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.carrinho-header h4 {
+    margin: 0;
+    font-size: 1.25rem;
+}
+
+.carrinho-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+/* Lista de Itens do Carrinho */
+.carrinho-items {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem;
+}
+
+.carrinho-items::-webkit-scrollbar {
+    width: 8px;
+}
+
+.carrinho-items::-webkit-scrollbar-thumb {
+    background: var(--muted);
+    border-radius: 4px;
+}
+
+.empty-cart {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    text-align: center;
+}
+
+/* Item do Carrinho */
+.cart-item {
+    background: white;
+    border-radius: 8px;
+    padding: 0.75rem;
+    margin-bottom: 0.75rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    transition: var(--transition);
+}
+
+.cart-item:hover {
+    box-shadow: var(--shadow);
+}
+
+.cart-item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 0.5rem;
+}
+
+.cart-item-name {
+    font-weight: 600;
+    color: var(--dark);
+    flex: 1;
+}
+
+.cart-item-remove {
+    color: var(--danger);
+    cursor: pointer;
+    padding: 0.25rem;
+    font-size: 1.25rem;
+}
+
+.cart-item-remove:hover {
+    color: #c0392b;
+}
+
+.cart-item-details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.cart-item-details > div:first-child {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.cart-item-details > div:last-child {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+.cart-item-quantity {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.qty-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 2px solid var(--primary);
+    background: white;
+    color: var(--primary);
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.qty-btn:hover {
+    background: var(--primary);
+    color: white;
+}
+
+.qty-btn:active {
+    transform: scale(0.9);
+}
+
+.qty-value {
+    min-width: 40px;
+    text-align: center;
+    font-weight: 600;
+    font-size: 1.1rem;
+}
+
+.cart-item-price {
+    font-weight: 700;
+    color: var(--success);
+    font-size: 1.1rem;
+}
+
+/* Footer do Carrinho */
+.carrinho-footer {
+    background: white;
+    border-top: 2px solid var(--border);
+    padding: 1rem 1.5rem;
+}
+
+.totals-section {
+    margin-bottom: 1rem;
+}
+
+.total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0;
+    font-size: 1rem;
+}
+
+.total-row.total-final {
+    border-top: 2px solid var(--border);
+    margin-top: 0.5rem;
+    padding-top: 1rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.total-row.total-final span:last-child {
+    color: var(--success);
+    font-size: 1.75rem;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.action-buttons .btn-block {
+    width: 100%;
+}
+
+/* ============================================================================
+   Modais
+   ============================================================================ */
+
+/* Modal de Quantidade */
+.quantity-display h2 {
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.quantity-keypad .btn {
+    height: 60px;
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+/* Modal de Pagamento */
+.payment-summary h1 {
+    font-size: 3rem;
+}
+
+.payment-methods {
+    padding: 1rem 0;
+}
+
+.payment-method-btn {
+    width: 100%;
+    padding: 1.5rem 1rem;
+    border: 2px solid var(--border);
+    background: white;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.payment-method-btn i {
+    font-size: 2.5rem;
+    color: var(--primary);
+}
+
+.payment-method-btn span {
+    font-weight: 600;
+    color: var(--dark);
+}
+
+.payment-method-btn:hover {
+    border-color: var(--success);
+    background: rgba(39, 174, 96, 0.05);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+}
+
+.payment-method-btn.selected {
+    border-color: var(--success);
+    background: var(--success);
+}
+
+.payment-method-btn.selected i,
+.payment-method-btn.selected span {
+    color: white;
+}
+
+.pix-section {
+    padding: 2rem 0;
+    border-top: 2px solid var(--border);
+    margin-top: 1rem;
+}
+
+.qr-code-container {
+    background: white;
+    padding: 1rem;
+    border-radius: 12px;
+    display: inline-block;
+}
+
+.payment-confirmation {
+    padding: 2rem;
+}
+
+/* ============================================================================
+   Loading Overlay
+   ============================================================================ */
+
+.loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.7);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 9998;
+}
+
+/* ============================================================================
+   Responsividade
+   ============================================================================ */
+
+/* Ajustar layout quando rodapé está visível - feito via JS para melhor compatibilidade */
+
+@media (max-width: 992px) {
+    .pdv-main .row {
+        flex-direction: column;
+    }
+    
+    .produtos-section,
+    .carrinho-section {
+        height: 50vh !important;
+    }
+    
+    .metrics-bar {
+        flex-wrap: wrap;
+    }
+    
+    .metric-item {
+        flex: 0 0 calc(50% - 0.5rem);
+    }
+    
+    .ultimas-vendas-footer {
+        max-height: 250px;
+    }
+    
+    .ultimas-vendas-list {
+        max-height: 200px;
+    }
+}
+
+@media (max-width: 768px) {
+    .pdv-header h1 {
+        font-size: 1.25rem;
+    }
+    
+    .header-actions {
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+    
+    .header-actions .btn {
+        font-size: 0.8rem;
+        padding: 0.25rem 0.5rem;
+    }
+    
+    .metric-item {
+        flex: 0 0 100%;
+    }
+    
+    .metric-item i {
+        font-size: 1.5rem;
+    }
+    
+    .metric-item h4 {
+        font-size: 1.25rem;
+    }
+    
+    .payment-method-btn {
+        padding: 1rem 0.5rem;
+    }
+    
+    .payment-method-btn i {
+        font-size: 2rem;
+    }
+}
+
+/* ============================================================================
+   Utilitários
+   ============================================================================ */
+
+.btn-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.badge-stock {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.5rem;
+}
+
+/* ============================================================================
+   Rodapé: Últimas Vendas
+   ============================================================================ */
+
+.ultimas-vendas-footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: white;
+    border-top: 3px solid var(--primary);
+    box-shadow: 0 -4px 15px rgba(0,0,0,0.15);
+    z-index: 1000;
+    max-height: 300px;
+    display: flex;
+    flex-direction: column;
+    transform: translateY(100%);
+    transition: transform 0.3s ease-in-out;
+}
+
+.ultimas-vendas-footer.show {
+    transform: translateY(0);
+    display: flex !important;
+}
+
+.ultimas-vendas-header {
+    padding: 0.75rem 1.5rem;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.ultimas-vendas-header h6 {
+    margin: 0;
+    font-weight: 600;
+    font-size: 1rem;
+}
+
+.ultimas-vendas-header .d-flex {
+    gap: 0.5rem;
+}
+
+.ultimas-vendas-list {
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 0.75rem 1.5rem;
+    max-height: 250px;
+    background: #f8f9fa;
+}
+
+.ultimas-vendas-list::-webkit-scrollbar {
+    width: 8px;
+}
+
+.ultimas-vendas-list::-webkit-scrollbar-thumb {
+    background: var(--muted);
+    border-radius: 4px;
+}
+
+.ultimas-vendas-list::-webkit-scrollbar-thumb:hover {
+    background: var(--primary);
+}
+
+.venda-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem;
+    margin-bottom: 0.5rem;
+    background: white;
+    border-radius: 8px;
+    border-left: 4px solid var(--success);
+    transition: var(--transition);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.venda-item:hover {
+    background: #e8f4f8;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    transform: translateX(4px);
+}
+
+.venda-item:last-child {
+    margin-bottom: 0;
+}
+
+.venda-item-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.venda-numero {
+    font-weight: 700;
+    color: var(--primary);
+    font-size: 0.95rem;
+    margin-bottom: 0.25rem;
+}
+
+.venda-details {
+    font-size: 0.8rem;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.venda-details i {
+    margin-right: 0.25rem;
+}
+
+.venda-valor {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--success);
+    white-space: nowrap;
+    margin-left: 1rem;
+}
+
+.venda-badge {
+    font-size: 0.7rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 12px;
+    margin-left: 0.5rem;
+    white-space: nowrap;
+}
+
+/* Animações */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.cart-item, .venda-item {
+    animation: fadeIn 0.3s ease;
+}
+
+/* Toast customizado */
+.toast {
+    min-width: 300px;
+}
+
+.toast-header {
+    font-weight: 600;
+}
+
+/* Estados */
+.disabled {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+.processing {
+    position: relative;
+    pointer-events: none;
+}
+
+.processing::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255,255,255,0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+

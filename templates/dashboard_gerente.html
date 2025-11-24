@@ -1,0 +1,741 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard Gerente - Lanchonete Dona Marta{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard_gerente.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-gerente">
+    <!-- Header do Dashboard -->
+    <div class="dashboard-header">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="mb-0"><i class="bi bi-speedometer2"></i> Dashboard - Gerente</h1>
+                <p class="text-muted mb-0">Gestão operacional completa do sistema</p>
+            </div>
+            <div class="col-md-4 text-end">
+                <button class="btn btn-primary" onclick="showCreateProductModal()">
+                    <i class="bi bi-plus-circle"></i> Novo Produto
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cards de Métricas -->
+    <div class="metrics-section">
+        <div class="row g-3">
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="metric-card metric-primary">
+                    <div class="metric-icon">
+                        <i class="bi bi-currency-dollar"></i>
+                    </div>
+                    <div class="metric-content">
+                        <h6>Faturamento Hoje</h6>
+                        <h3 id="metric-faturamento">R$ 0,00</h3>
+                        <span class="metric-change" id="change-faturamento"></span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="metric-card metric-success">
+                    <div class="metric-icon">
+                        <i class="bi bi-cart-check"></i>
+                    </div>
+                    <div class="metric-content">
+                        <h6>Vendas Hoje</h6>
+                        <h3 id="metric-vendas">0</h3>
+                        <span class="metric-change" id="change-vendas"></span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="metric-card metric-info">
+                    <div class="metric-icon">
+                        <i class="bi bi-receipt"></i>
+                    </div>
+                    <div class="metric-content">
+                        <h6>Ticket Médio</h6>
+                        <h3 id="metric-ticket">R$ 0,00</h3>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="metric-card metric-warning">
+                    <div class="metric-icon">
+                        <i class="bi bi-exclamation-triangle"></i>
+                    </div>
+                    <div class="metric-content">
+                        <h6>Estoque Baixo</h6>
+                        <h3 id="metric-estoque-baixo">0</h3>
+                        <span class="text-muted small">produtos</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabs de Navegação -->
+    <div class="tabs-section">
+        <ul class="nav nav-tabs" id="dashboardTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="produtos-tab" data-bs-toggle="tab" data-bs-target="#produtos" type="button">
+                    <i class="bi bi-box-seam"></i> Produtos
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="categorias-tab" data-bs-toggle="tab" data-bs-target="#categorias" type="button">
+                    <i class="bi bi-tags"></i> Categorias
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="fornecedores-tab" data-bs-toggle="tab" data-bs-target="#fornecedores" type="button">
+                    <i class="bi bi-truck"></i> Fornecedores
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="estoque-tab" data-bs-toggle="tab" data-bs-target="#estoque" type="button">
+                    <i class="bi bi-boxes"></i> Estoque
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="caixa-tab" data-bs-toggle="tab" data-bs-target="#caixa" type="button">
+                    <i class="bi bi-cash-coin"></i> Caixa
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="relatorios-tab" data-bs-toggle="tab" data-bs-target="#relatorios" type="button">
+                    <i class="bi bi-graph-up"></i> Relatórios
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="dashboardTabsContent">
+            <!-- Tab Produtos -->
+            <div class="tab-pane fade show active" id="produtos" role="tabpanel">
+                <div class="tab-header">
+                    <h4><i class="bi bi-box-seam"></i> Gestão de Produtos</h4>
+                    <div class="tab-actions">
+                        <input type="text" class="form-control search-input" id="search-produtos" placeholder="Buscar produto...">
+                        <button class="btn btn-success" onclick="showCreateProductModal()">
+                            <i class="bi bi-plus-lg"></i> Novo Produto
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="produtos-grid-container">
+                    <div class="text-center py-5" id="produtos-loading">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Carregando...</span>
+                        </div>
+                        <p class="mt-3 text-muted">Carregando produtos...</p>
+                    </div>
+                    <div class="row g-4" id="produtos-grid">
+                        <!-- Cards serão inseridos aqui via JavaScript -->
+                    </div>
+                    <div class="text-center py-5" id="produtos-empty" style="display: none;">
+                        <i class="bi bi-inbox" style="font-size: 3rem; color: #95a5a6;"></i>
+                        <p class="mt-3 text-muted">Nenhum produto encontrado</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Categorias -->
+            <div class="tab-pane fade" id="categorias" role="tabpanel">
+                <div class="tab-header">
+                    <h4><i class="bi bi-tags"></i> Gestão de Categorias</h4>
+                    <button class="btn btn-success" onclick="showCreateCategoryModal()">
+                        <i class="bi bi-plus-lg"></i> Nova Categoria
+                    </button>
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Categoria</th>
+                                <th>Descrição</th>
+                                <th>Produtos</th>
+                                <th>Ordem</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="categorias-table-body">
+                            <tr>
+                                <td colspan="6" class="text-center">
+                                    <div class="spinner-border" role="status"></div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab Fornecedores -->
+            <div class="tab-pane fade" id="fornecedores" role="tabpanel">
+                <div class="tab-header">
+                    <h4><i class="bi bi-truck"></i> Gestão de Fornecedores</h4>
+                    <button class="btn btn-success" onclick="showCreateSupplierModal()">
+                        <i class="bi bi-plus-lg"></i> Novo Fornecedor
+                    </button>
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nome</th>
+                                <th>CNPJ</th>
+                                <th>Telefone</th>
+                                <th>Email</th>
+                                <th>Cidade</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fornecedores-table-body">
+                            <tr>
+                                <td colspan="7" class="text-center">
+                                    <div class="spinner-border" role="status"></div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab Movimentações de Estoque -->
+            <div class="tab-pane fade" id="estoque" role="tabpanel">
+                <div class="tab-header">
+                    <h4><i class="bi bi-boxes"></i> Movimentações de Estoque</h4>
+                    <button class="btn btn-success" onclick="showCreateStockMovementModal()">
+                        <i class="bi bi-plus-lg"></i> Nova Movimentação
+                    </button>
+                </div>
+                
+                <div class="mb-3">
+                    <div class="btn-group" role="group">
+                        <button type="button" class="btn btn-outline-primary active" onclick="filterStockMovements('todas')">
+                            Todas
+                        </button>
+                        <button type="button" class="btn btn-outline-success" onclick="filterStockMovements('entrada')">
+                            Entradas
+                        </button>
+                        <button type="button" class="btn btn-outline-danger" onclick="filterStockMovements('saida')">
+                            Saídas
+                        </button>
+                        <button type="button" class="btn btn-outline-warning" onclick="filterStockMovements('ajuste')">
+                            Ajustes
+                        </button>
+                        <button type="button" class="btn btn-outline-info" onclick="filterStockMovements('perda')">
+                            Perdas
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Data/Hora</th>
+                                <th>Produto</th>
+                                <th>Tipo</th>
+                                <th>Quantidade</th>
+                                <th>Estoque</th>
+                                <th>Usuário</th>
+                                <th>Motivo</th>
+                            </tr>
+                        </thead>
+                        <tbody id="estoque-table-body">
+                            <tr>
+                                <td colspan="8" class="text-center">
+                                    <div class="spinner-border" role="status"></div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab Caixa -->
+            <div class="tab-pane fade" id="caixa" role="tabpanel">
+                <div class="tab-header">
+                    <h4><i class="bi bi-cash-coin"></i> Gestão de Caixa</h4>
+                    <button class="btn btn-success" onclick="showCaixaMovementModal()">
+                        <i class="bi bi-plus-lg"></i> Nova Movimentação
+                    </button>
+                </div>
+                
+                <!-- Caixa Atual -->
+                <div class="card mb-4" id="caixa-atual-card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="bi bi-cash-stack"></i> Caixa Atual</h5>
+                    </div>
+                    <div class="card-body" id="caixa-atual-content">
+                        <div class="text-center py-4">
+                            <div class="spinner-border" role="status"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Histórico de Caixas -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-clock-history"></i> Histórico de Caixas</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Abertura</th>
+                                        <th>Fechamento</th>
+                                        <th>Valor Inicial</th>
+                                        <th>Vendas</th>
+                                        <th>Esperado</th>
+                                        <th>Diferença</th>
+                                        <th>Status</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="caixas-table-body">
+                                    <tr>
+                                        <td colspan="9" class="text-center">
+                                            <div class="spinner-border" role="status"></div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Relatórios -->
+            <div class="tab-pane fade" id="relatorios" role="tabpanel">
+                <div class="tab-header">
+                    <h4><i class="bi bi-graph-up"></i> Relatórios e Analytics</h4>
+                </div>
+                
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5><i class="bi bi-calendar-range"></i> Filtrar por Período</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row g-2">
+                                    <div class="col-md-5">
+                                        <label>Data Início</label>
+                                        <input type="date" class="form-control" id="report-start-date">
+                                    </div>
+                                    <div class="col-md-5">
+                                        <label>Data Fim</label>
+                                        <input type="date" class="form-control" id="report-end-date">
+                                    </div>
+                                    <div class="col-md-2 d-flex align-items-end">
+                                        <button class="btn btn-primary w-100" onclick="loadSalesReport()">
+                                            <i class="bi bi-search"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5><i class="bi bi-bar-chart"></i> Comparação Mensal</h5>
+                            </div>
+                            <div class="card-body">
+                                <div id="monthly-comparison">
+                                    <div class="text-center">
+                                        <div class="spinner-border" role="status"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5><i class="bi bi-trophy"></i> Produtos Mais Vendidos</h5>
+                            </div>
+                            <div class="card-body">
+                                <div id="top-products-list"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5><i class="bi bi-exclamation-triangle"></i> Estoque Baixo</h5>
+                            </div>
+                            <div class="card-body">
+                                <div id="low-stock-list"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Criar/Editar Produto -->
+<div class="modal fade" id="productModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="productModalTitle">
+                    <i class="bi bi-box-seam"></i> Novo Produto
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="productForm">
+                    <input type="hidden" id="product-id">
+                    
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label">Nome do Produto *</label>
+                            <input type="text" class="form-control" id="product-nome" required>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <label class="form-label">Categoria *</label>
+                            <select class="form-select" id="product-categoria" required>
+                                <option value="">Selecione...</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-12">
+                            <label class="form-label">Descrição</label>
+                            <textarea class="form-control" id="product-descricao" rows="2"></textarea>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <label class="form-label">Preço Custo</label>
+                            <input type="number" step="0.01" class="form-control" id="product-preco-custo">
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <label class="form-label">Preço Venda *</label>
+                            <input type="number" step="0.01" class="form-control" id="product-preco-venda" required>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <label class="form-label">Unidade</label>
+                            <select class="form-select" id="product-unidade">
+                                <option value="unidade">Unidade</option>
+                                <option value="kg">Kg</option>
+                                <option value="litro">Litro</option>
+                                <option value="ml">ML</option>
+                                <option value="g">Gramas</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <label class="form-label">Estoque Atual</label>
+                            <input type="number" class="form-control" id="product-estoque-atual" value="0">
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <label class="form-label">Estoque Mínimo</label>
+                            <input type="number" class="form-control" id="product-estoque-minimo" value="10">
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <label class="form-label">Código Barras</label>
+                            <input type="text" class="form-control" id="product-codigo-barras">
+                        </div>
+                        
+                        <div class="col-12">
+                            <label class="form-label">Imagem do Produto</label>
+                            <div class="upload-area" onclick="document.getElementById('product-imagem-file').click()">
+                                <input type="file" id="product-imagem-file" accept="image/*" style="display: none;" onchange="handleImageUpload(event)">
+                                <div id="upload-placeholder">
+                                    <i class="bi bi-cloud-upload" style="font-size: 3rem; color: #95a5a6;"></i>
+                                    <p class="mb-0 mt-2">Clique para selecionar imagem</p>
+                                    <small class="text-muted">PNG, JPG, GIF ou WEBP</small>
+                                </div>
+                                <div id="image-preview" style="display: none;">
+                                    <img id="preview-img" src="" alt="Preview" style="max-width: 100%; max-height: 200px; border-radius: 8px;">
+                                    <button type="button" class="btn btn-sm btn-danger mt-2" onclick="clearImage(event)">
+                                        <i class="bi bi-trash"></i> Remover
+                                    </button>
+                                </div>
+                            </div>
+                            <input type="hidden" id="product-imagem-url">
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="product-controla-estoque" checked>
+                                <label class="form-check-label">Controla Estoque</label>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="product-destaque">
+                                <label class="form-check-label">Produto em Destaque</label>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" onclick="saveProduct()">
+                    <i class="bi bi-save"></i> Salvar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Criar/Editar Categoria -->
+<div class="modal fade" id="categoryModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="categoryModalTitle">
+                    <i class="bi bi-tags"></i> Nova Categoria
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="categoryForm">
+                    <input type="hidden" id="category-id">
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Nome da Categoria *</label>
+                        <input type="text" class="form-control" id="category-nome" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Descrição</label>
+                        <textarea class="form-control" id="category-descricao" rows="2"></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Ordem de Exibição</label>
+                        <input type="number" class="form-control" id="category-ordem" value="0">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" onclick="saveCategory()">
+                    <i class="bi bi-save"></i> Salvar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Criar/Editar Fornecedor -->
+<div class="modal fade" id="supplierModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="supplierModalTitle">
+                    <i class="bi bi-truck"></i> Novo Fornecedor
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="supplierForm">
+                    <input type="hidden" id="supplier-id">
+                    
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Razão Social *</label>
+                            <input type="text" class="form-control" id="supplier-nome" required>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label class="form-label">Nome Fantasia</label>
+                            <input type="text" class="form-control" id="supplier-fantasia">
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label class="form-label">CNPJ</label>
+                            <input type="text" class="form-control" id="supplier-cnpj" maxlength="18">
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label class="form-label">Telefone</label>
+                            <input type="text" class="form-control" id="supplier-telefone">
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" id="supplier-email">
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label class="form-label">Cidade</label>
+                            <input type="text" class="form-control" id="supplier-cidade">
+                        </div>
+                        
+                        <div class="col-md-12">
+                            <label class="form-label">Endereço</label>
+                            <input type="text" class="form-control" id="supplier-endereco">
+                        </div>
+                        
+                        <div class="col-md-12">
+                            <label class="form-label">Contato Responsável</label>
+                            <input type="text" class="form-control" id="supplier-contato">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" onclick="saveSupplier()">
+                    <i class="bi bi-save"></i> Salvar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Movimentação de Estoque -->
+<div class="modal fade" id="stockMovementModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-boxes"></i> Nova Movimentação de Estoque
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="stockMovementForm">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Produto *</label>
+                            <select class="form-select" id="stock-produto" required>
+                                <option value="">Selecione...</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label class="form-label">Tipo de Movimentação *</label>
+                            <select class="form-select" id="stock-tipo" required>
+                                <option value="">Selecione...</option>
+                                <option value="entrada">Entrada</option>
+                                <option value="saida">Saída</option>
+                                <option value="ajuste">Ajuste</option>
+                                <option value="perda">Perda</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <label class="form-label">Quantidade *</label>
+                            <input type="number" step="0.01" class="form-control" id="stock-quantidade" required>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <label class="form-label">Custo Unitário</label>
+                            <input type="number" step="0.01" class="form-control" id="stock-custo">
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <label class="form-label">Documento</label>
+                            <input type="text" class="form-control" id="stock-documento" placeholder="Ex: NF-123">
+                        </div>
+                        
+                        <div class="col-12">
+                            <label class="form-label">Motivo *</label>
+                            <textarea class="form-control" id="stock-motivo" rows="2" required></textarea>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" onclick="saveStockMovement()">
+                    <i class="bi bi-save"></i> Salvar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Movimentação de Caixa -->
+<div class="modal fade" id="caixaMovementModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-cash-coin"></i> Nova Movimentação de Caixa
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="caixaMovementForm">
+                    <div class="mb-3">
+                        <label class="form-label">Tipo *</label>
+                        <select class="form-select" id="caixa-tipo" required>
+                            <option value="">Selecione...</option>
+                            <option value="suprimento">Suprimento (Entrada)</option>
+                            <option value="sangria">Sangria (Retirada)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Valor (R$) *</label>
+                        <input type="number" step="0.01" class="form-control" id="caixa-valor" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Motivo *</label>
+                        <textarea class="form-control" id="caixa-motivo" rows="3" required></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" onclick="saveCaixaMovement()">
+                    <i class="bi bi-save"></i> Registrar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 9999">
+    <div id="toast" class="toast" role="alert">
+        <div class="toast-header">
+            <i class="bi me-2" id="toast-icon"></i>
+            <strong class="me-auto" id="toast-title">Notificação</strong>
+            <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+        </div>
+        <div class="toast-body" id="toast-body"></div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='js/dashboard_gerente.js') }}"></script>
+{% endblock %}
